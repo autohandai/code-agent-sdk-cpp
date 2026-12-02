@@ -90,3 +90,5 @@ if(AUTOHAND_BUILD_TESTS)
   target_compile_options(autohand_runtime_settings_tests PRIVATE -UNDEBUG)
   add_test(NAME autohand_runtime_settings_tests COMMAND autohand_runtime_settings_tests)
 endif()
+
+install(FILES LICENSE DESTINATION share/licenses/autohand_code_agent_sdk_cpp)
