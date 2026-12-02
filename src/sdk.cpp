@@ -1512,8 +1512,8 @@ Config& Config::with_instructions(std::string value) {
 }
 
 static void validate_cli_arguments(const std::vector<std::string>& args) {
-  const std::vector<std::string_view> unsupported{"--agents-md","--no-agents-md","--agents-md-create","--agents-md-auto-update","--agents-md-path","--auto-save-interval","--compression-threshold","--summarization-threshold","--skills","--skill-sources","--install-missing-skills","--permission-mode","--permission-allow-list","--permission-deny-list"};
-  const std::vector<std::string_view> switches{"--bare","--offline","--yes","--y","--dry-run","--debug","--auto-commit","-c","--unrestricted","--restricted","--plan","--answer-only","--setup-only","--no-idle-logout","--auto-skill","--learn","--learn-update","--project","--permissions","--settings","--traces-on","--traces-off","--login","--logout","--patch","--acp","--sdk-resume-last","--tmux","--auto-mode","--no-worktree","--interactive-on-complete","--setup","--about","--feedback","--cc","--context-compact","--no-cc","--no-context-compact","--ephemeral"};
+  const std::vector<std::string_view> unsupported{"--max-cost","--agents-md","--no-agents-md","--agents-md-create","--agents-md-auto-update","--agents-md-path","--auto-save-interval","--compression-threshold","--summarization-threshold","--skills","--skill-sources","--install-missing-skills","--permission-mode","--permission-allow-list","--permission-deny-list"};
+  const std::vector<std::string_view> switches{"--bare","--no-daemon","--offline","--yes","--y","--dry-run","--debug","--auto-commit","-c","--unrestricted","--restricted","--plan","--answer-only","--setup-only","--no-idle-logout","--auto-skill","--learn","--learn-update","--project","--permissions","--settings","--traces-on","--traces-off","--login","--logout","--patch","--acp","--sdk-resume-last","--tmux","--auto-mode","--no-worktree","--interactive-on-complete","--setup","--about","--feedback","--cc","--context-compact","--no-cc","--no-context-compact","--ephemeral"};
   for (std::size_t index=0;index<args.size();index++) {
     const auto& argument=args[index];
     if(std::find(unsupported.begin(),unsupported.end(),argument)!=unsupported.end()) throw SdkError(argument + " is unsupported by the current CLI; use a supported CLI option or runtime RPC instead");
@@ -1525,6 +1525,15 @@ std::vector<std::string> Config::cli_args() const {
   std::vector<std::string> args{"--mode", "rpc"};
   if (ephemeral) args.push_back("--ephemeral");
   if (bare) args.push_back("--bare");
+  if (no_daemon) args.push_back("--no-daemon");
+  if (sync_settings) args.insert(args.end(), {"--sync-settings", *sync_settings ? "true" : "false"});
+  append_value(args, "--search-engine", search_engine);
+  append_value(args, "--max-requests", max_requests);
+  append_value(args, "--max-duration", max_duration_seconds);
+  append_value(args, "--profile", profile);
+  for (const auto& item : setting_overrides) args.insert(args.end(), {"--set", item});
+  for (const auto& item : allowed_tools) args.insert(args.end(), {"--allowed-tools", item});
+  for (const auto& item : disallowed_tools) args.insert(args.end(), {"--disallowed-tools", item});
   if (idle_logout == false) args.push_back("--no-idle-logout");
   if (unrestricted) args.push_back("--unrestricted");
   if (auto_mode) args.push_back("--auto-mode");
@@ -3144,6 +3153,8 @@ std::string event_type_from_method(const std::string& method, const std::string&
   if (method == "autohand.changesBatchStart") return "changes_batch_start";
   if (method == "autohand.changesBatchUpdate") return "changes_batch_update";
   if (method == "autohand.changesBatchEnd") return "changes_batch_end";
+  if (method == "autohand.updateAvailable") return "update_available";
+  if (method == "autohand.skillAttachment") return "skill_attachment";
   if (method == "autohand.hook.programStatus") return "hook_program_status";
   if (method == "autohand.hook.rateLimit") return "hook_rate_limit";
   if (method == "autohand.hook.computerUseStart") return "hook_computer_use_start";

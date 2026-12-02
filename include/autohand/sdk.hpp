@@ -65,7 +65,6 @@ struct Config {
   bool agents_md_auto_update = false;
   // Keep this run out of session history and synchronization.
   bool ephemeral = false;
-  // Legacy compatibility; use ephemeral to disable persistence.
   // Legacy compatibility field; use ephemeral to disable persistence.
   bool persist_session = false;
   std::optional<std::string> session_id;
@@ -106,6 +105,16 @@ struct Config {
   std::optional<std::string> api_key;
   std::optional<std::string> base_url;
   std::optional<std::string> autohand_ai_plan;
+
+  bool no_daemon = false;
+  std::optional<bool> sync_settings;
+  std::optional<std::string> search_engine;
+  std::optional<unsigned int> max_requests;
+  std::optional<unsigned int> max_duration_seconds;
+  std::optional<std::string> profile;
+  std::vector<std::string> setting_overrides;
+  std::vector<std::string> allowed_tools;
+  std::vector<std::string> disallowed_tools;
 
   static Config from_environment();
   Config& with_cwd(std::string value);

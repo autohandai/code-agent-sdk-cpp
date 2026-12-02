@@ -4,6 +4,19 @@
 #include <iostream>
 
 int main() {
+  {
+    autohand::Config config;
+    config.no_daemon = true;
+    config.sync_settings = false;
+    config.search_engine = "brave";
+    config.max_requests = 4;
+    config.max_duration_seconds = 60;
+    config.profile = "review";
+    config.setting_overrides = {"ui.theme=aurora"};
+    config.allowed_tools = {"read_file", "run_command(git:*)"};
+    config.disallowed_tools = {"delete_path"};
+    assert((config.cli_args() == std::vector<std::string>{"--mode", "rpc", "--no-daemon", "--sync-settings", "false", "--search-engine", "brave", "--max-requests", "4", "--max-duration", "60", "--profile", "review", "--set", "ui.theme=aurora", "--allowed-tools", "read_file", "--allowed-tools", "run_command(git:*)", "--disallowed-tools", "delete_path"}));
+  }
  { autohand::Config config; config.auto_commit=true; const auto args=config.cli_args();
    assert(std::find(args.begin(),args.end(),"--auto-commit")!=args.end());
    assert(std::find(args.begin(),args.end(),"-c")==args.end()); }
